@@ -1,0 +1,30 @@
+{
+  "name": "assignment-2-library-management-system",
+  "version": "1.0.0",
+  "description": "Library Management System with a responsive web interface and Express.js REST API for full CRUD book management.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest --runInBand"
+  },
+  "keywords": [
+    "library-management",
+    "nodejs",
+    "express",
+    "rest-api",
+    "crud",
+    "fullstack"
+  ],
+  "author": "Rohit Gupta",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}
