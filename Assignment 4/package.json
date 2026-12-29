@@ -1,0 +1,31 @@
+{
+  "name": "assignment-4-railway-graphql-api",
+  "version": "1.0.0",
+  "description": "Railway Ticket Booking multi-relational GraphQL API built with Node.js, Express.js, express-graphql, and a RailConnect booking dashboard.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest --runInBand"
+  },
+  "keywords": [
+    "graphql",
+    "express-graphql",
+    "express",
+    "railway-booking",
+    "nodejs"
+  ],
+  "author": "Rohit Gupta",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-graphql": "^0.12.0",
+    "graphql": "^15.8.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}
