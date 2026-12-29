@@ -1,0 +1,22 @@
+{
+  "name": "assignment-3-node-http-server",
+  "version": "1.0.0",
+  "description": "Static file and custom header HTTP server built with Node.js built-in http.createServer(), featuring plain text, HTML, JSON routes, and a live demonstration dashboard.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "nodejs",
+    "http",
+    "custom-headers",
+    "static-files",
+    "status-codes"
+  ],
+  "author": "Rohit Gupta",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
