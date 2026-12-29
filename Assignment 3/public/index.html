@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Node.js HTTP Server Lab</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#overview" class="brand">
+          <div class="brand-badge" aria-hidden="true">HTTP</div>
+          <div class="brand-text">
+            <h1>Node.js HTTP Server Lab</h1>
+            <p>Assignment 3 &middot; Built-in <code>http.createServer()</code> Demonstration</p>
+          </div>
+        </a>
+
+        <button
+          type="button"
+          id="navToggle"
+          class="nav-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="navLinks"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav id="navLinks" class="nav-links" aria-label="Primary navigation">
+          <a href="#overview" class="nav-link active">Overview</a>
+          <a href="#routes" class="nav-link">Routes</a>
+          <a href="#viewer" class="nav-link">Response Viewer</a>
+          <a href="#headers" class="nav-link">Headers</a>
+          <a href="/about" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+            Open /about &#8599;
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Dashboard Overview -->
+      <section id="overview" class="section">
+        <div class="section-header">
+          <div>
+            <h2>Server Overview</h2>
+            <p class="section-subtitle">
+              Status and metadata are populated by sending a live request to <code>GET /info</code>.
+            </p>
+          </div>
+          <button type="button" id="checkStatusBtn" class="btn btn-secondary btn-sm">
+            Ping /info
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-label">Server Status</div>
+            <div class="stat-value status-value">
+              <span id="statusDot" class="status-dot dot-pending"></span>
+              <span id="serverStatusText">Checking...</span>
+            </div>
+            <div id="serverStatusMeta" class="stat-meta">Waiting for /info response</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-label">Server Name</div>
+            <div id="statServerName" class="stat-value stat-mono">&mdash;</div>
+            <div class="stat-meta">From <code>X-Server-Name</code> header</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-label">Server Port</div>
+            <div id="statServerPort" class="stat-value stat-mono">&mdash;</div>
+            <div id="statNodeVersion" class="stat-meta">Node.js version: &mdash;</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-label">Required Routes</div>
+            <div class="stat-value">4</div>
+            <div class="stat-meta">Text &middot; HTML &middot; JSON &middot; 404</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Route Cards -->
+      <section id="routes" class="section">
+        <div class="section-header">
+          <div>
+            <h2>HTTP Routes &amp; Live Testing</h2>
+            <p class="section-subtitle">
+              Every button sends a real browser <code>fetch()</code> request to the Node.js HTTP server.
+            </p>
+          </div>
+        </div>
+
+        <div class="routes-grid">
+          <article class="route-card">
+            <div class="route-card-top">
+              <span class="method-badge method-get">GET</span>
+              <code class="route-path">/</code>
+              <span class="type-badge type-text">Plain Text</span>
+            </div>
+            <p class="route-desc">
+              Returns a plain-text greeting directly from the root route with HTTP <code>200</code>.
+            </p>
+            <div class="route-meta">Expected Status: <strong>200 OK</strong></div>
+            <button type="button" class="btn btn-primary btn-sm" data-method="GET" data-path="/">
+              Test GET /
+            </button>
+          </article>
+
+          <article class="route-card">
+            <div class="route-card-top">
+              <span class="method-badge method-get">GET</span>
+              <code class="route-path">/about</code>
+              <span class="type-badge type-html">HTML</span>
+            </div>
+            <p class="route-desc">
+              Returns a complete HTML page explaining the server along with custom response headers.
+            </p>
+            <div class="route-meta">Expected Status: <strong>200 OK</strong></div>
+            <div class="route-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-method="GET" data-path="/about">
+                Test GET /about
+              </button>
+              <a href="/about" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+                Open Page
+              </a>
+            </div>
+          </article>
+
+          <article class="route-card">
+            <div class="route-card-top">
+              <span class="method-badge method-get">GET</span>
+              <code class="route-path">/info</code>
+              <span class="type-badge type-json">JSON</span>
+            </div>
+            <p class="route-desc">
+              Returns live server and request metadata (Node version, method, URL, host, port, timestamp).
+            </p>
+            <div class="route-meta">Expected Status: <strong>200 OK</strong></div>
+            <button type="button" class="btn btn-primary btn-sm" data-method="GET" data-path="/info">
+              Test GET /info
+            </button>
+          </article>
+
+          <article class="route-card route-card-warn">
+            <div class="route-card-top">
+              <span class="method-badge method-any">ANY</span>
+              <code class="route-path">/*</code>
+              <span class="type-badge type-error">Fallback</span>
+            </div>
+            <p class="route-desc">
+              Sends a request to an unknown path (<code>/does-not-exist</code>) to trigger the real 404 handler.
+            </p>
+            <div class="route-meta">Expected Status: <strong>404 Not Found</strong></div>
+            <button type="button" class="btn btn-danger btn-sm" data-method="GET" data-path="/does-not-exist">
+              Test 404 Fallback
+            </button>
+          </article>
+
+          <article class="route-card route-card-optional">
+            <div class="route-card-top">
+              <span class="method-badge method-post">POST</span>
+              <code class="route-path">/demo/201</code>
+              <span class="type-badge type-json">Optional</span>
+            </div>
+            <p class="route-desc">
+              Optional demo endpoint kept separate from the four required routes to demonstrate HTTP <code>201 Created</code>.
+            </p>
+            <div class="route-meta">Expected Status: <strong>201 Created</strong></div>
+            <button type="button" class="btn btn-success btn-sm" data-method="POST" data-path="/demo/201">
+              Demo 201 Created
+            </button>
+          </article>
+        </div>
+
+        <!-- Custom Request Bar -->
+        <form id="customRequestForm" class="request-bar">
+          <label for="customMethod" class="sr-only">HTTP Method</label>
+          <select id="customMethod" class="form-control method-select">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+
+          <label for="customPath" class="sr-only">Request Path</label>
+          <input
+            type="text"
+            id="customPath"
+            class="form-control"
+            value="/info"
+            placeholder="/, /about, /info, /does-not-exist"
+            autocomplete="off"
+          />
+
+          <button type="submit" id="sendCustomBtn" class="btn btn-primary">
+            Send Request
+          </button>
+        </form>
+      </section>
+
+      <!-- Live Response Viewer -->
+      <section id="viewer" class="section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Response Viewer</h2>
+              <p class="section-subtitle">
+                Displays the exact response status, body (HTML safely escaped), content type, and latency.
+              </p>
+            </div>
+            <div class="viewer-meta-pills">
+              <span id="respMethodPath" class="meta-pill">No request yet</span>
+              <span id="respStatus" class="status-badge status-idle">&mdash;</span>
+              <span id="respTime" class="meta-pill">&mdash; ms</span>
+            </div>
+          </div>
+
+          <div class="viewer-details">
+            <div>
+              <span class="detail-label">Content-Type:</span>
+              <code id="respContentType">&mdash;</code>
+            </div>
+            <div id="respErrorBanner" class="error-banner hidden" role="alert"></div>
+          </div>
+
+          <pre id="respBody" class="response-body">Click any route button above to send a live HTTP request and inspect the response.</pre>
+        </div>
+      </section>
+
+      <!-- Actual Response Headers Inspector -->
+      <section id="headers" class="section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Response Headers Inspector</h2>
+              <p class="section-subtitle">
+                Live headers read directly from the most recent <code>fetch()</code> response (not hardcoded).
+              </p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="headers-table">
+              <thead>
+                <tr>
+                  <th>Header Name</th>
+                  <th>Returned Value</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody id="headersTableBody">
+                <tr>
+                  <td colspan="3" class="empty-headers">
+                    Send a request to view the actual response headers returned by the server.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <p>Assignment 3 &mdash; Static File &amp; Custom Header Server in Node.js (<code>http.createServer()</code>)</p>
+        <p class="footer-note">Note: Root route <code>/</code> stays plain text; this dashboard runs at <code>/dashboard</code>.</p>
+      </div>
+    </footer>
+
+    <script src="/script.js"></script>
+  </body>
+</html>
