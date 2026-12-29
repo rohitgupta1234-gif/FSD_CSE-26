@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#dashboard" class="brand">
+          <div class="brand-emblem" aria-hidden="true">LMS</div>
+          <div class="brand-text">
+            <h1>Library Management System</h1>
+            <p>Full-stack catalog powered by Express.js &amp; Vanilla JavaScript</p>
+          </div>
+        </a>
+
+        <button
+          type="button"
+          id="navToggle"
+          class="nav-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="navLinks"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav id="navLinks" class="nav-links" aria-label="Primary navigation">
+          <a href="#dashboard" class="nav-link active">Dashboard</a>
+          <a href="#books" class="nav-link">All Books</a>
+          <a href="#add-book" id="navAddBook" class="nav-link">Add Book</a>
+          <a href="#about" class="nav-link">About</a>
+          <button type="button" id="openAddModalBtn" class="btn btn-gold btn-sm">
+            + Add Book
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Dashboard Overview -->
+      <section id="dashboard" class="section">
+        <div class="section-header">
+          <div>
+            <h2>Library Overview</h2>
+            <p class="section-subtitle">
+              Real-time collection metrics fetched directly from the Express backend.
+            </p>
+          </div>
+          <button type="button" id="refreshBtn" class="btn btn-secondary btn-sm">
+            Refresh Catalog
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-label">Total Book Titles</div>
+            <div id="statTotalTitles" class="stat-value">0</div>
+            <div class="stat-meta">Unique catalog records</div>
+          </article>
+
+          <article class="stat-card stat-card-green">
+            <div class="stat-label">Available Copies</div>
+            <div id="statTotalCopies" class="stat-value">0</div>
+            <div class="stat-meta">Sum of quantities in stock</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-label">Unique Categories</div>
+            <div id="statTotalCategories" class="stat-value">0</div>
+            <div class="stat-meta">Distinct genres &amp; subjects</div>
+          </article>
+
+          <article class="stat-card stat-card-navy">
+            <div class="stat-label">In-Stock Titles</div>
+            <div id="statInStockTitles" class="stat-value">0</div>
+            <div class="stat-meta">Titles with quantity &gt; 0</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- All Books Collection -->
+      <section id="books" class="section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>All Books</h2>
+              <p class="section-subtitle">
+                Perform every create, read, update, and delete operation directly from this page.
+              </p>
+            </div>
+            <div class="card-header-actions">
+              <span id="bookCountBadge" class="count-badge">0 books</span>
+              <button type="button" id="tableAddBtn" class="btn btn-primary btn-sm">
+                + Add New Book
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-group">
+              <label for="searchInput" class="sr-only">Search books by title, author, or ISBN</label>
+              <input
+                type="search"
+                id="searchInput"
+                class="form-control"
+                placeholder="Search by title, author, or ISBN..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="filter-group">
+              <label for="categoryFilter" class="sr-only">Filter books by category</label>
+              <select id="categoryFilter" class="form-control">
+                <option value="">All Categories</option>
+              </select>
+              <button type="button" id="clearFilterBtn" class="btn btn-secondary">
+                Clear Filter
+              </button>
+            </div>
+          </div>
+
+          <div id="loadingState" class="state-box hidden" role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Loading books from the server...</p>
+          </div>
+
+          <div id="errorState" class="state-box state-error hidden" role="alert">
+            <p id="errorStateMessage">Could not load book records.</p>
+            <button type="button" id="retryBtn" class="btn btn-secondary btn-sm">
+              Retry Request
+            </button>
+          </div>
+
+          <div id="tableWrapper" class="table-wrapper">
+            <table class="book-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Book Title &amp; Author</th>
+                  <th>Category</th>
+                  <th>ISBN</th>
+                  <th class="text-center">Year</th>
+                  <th class="text-center">Availability</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="emptyState" class="empty-state hidden">
+            <div class="empty-book-icon" aria-hidden="true"></div>
+            <h3 id="emptyStateTitle">No books found</h3>
+            <p id="emptyStateMessage">Use the Add Book button to add your first record.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="about" class="section">
+        <div class="card about-card">
+          <div class="card-header">
+            <div>
+              <h2>About This Assignment</h2>
+              <p class="section-subtitle">
+                Understanding frontend-backend integration through HTTP CRUD methods.
+              </p>
+            </div>
+            <span class="api-pill">API Base: <code>/books</code></span>
+          </div>
+
+          <p class="about-text">
+            <strong>Assignment 2: Library Management System</strong> demonstrates how a web
+            interface communicates with a Node.js and Express.js backend using JavaScript
+            <code>fetch()</code>. Every operation&mdash;displaying books, adding a new record,
+            updating existing details, and deleting a book&mdash;is performed directly through
+            this webpage without needing Postman.
+          </p>
+
+          <div class="endpoints-grid">
+            <div class="endpoint-item">
+              <span class="method-badge method-get">GET</span>
+              <div>
+                <code>/books</code>
+                <p>Loads all books on startup and refreshes after changes.</p>
+              </div>
+            </div>
+            <div class="endpoint-item">
+              <span class="method-badge method-post">POST</span>
+              <div>
+                <code>/books</code>
+                <p>Validates and creates a new book with a unique backend ID.</p>
+              </div>
+            </div>
+            <div class="endpoint-item">
+              <span class="method-badge method-put">PUT</span>
+              <div>
+                <code>/books/:id</code>
+                <p>Updates the selected book's details in the backend store.</p>
+              </div>
+            </div>
+            <div class="endpoint-item">
+              <span class="method-badge method-delete">DELETE</span>
+              <div>
+                <code>/books/:id</code>
+                <p>Removes the confirmed book record from the backend store.</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="storage-note">
+            <strong>Storage Note:</strong> Book records are stored in memory inside the Express
+            server, so any changes reset to the sample catalog when the server restarts.
+            Duplicate ISBNs are rejected with HTTP <code>409 Conflict</code>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <p>Assignment 2 &mdash; Library Management System &middot; HTML, CSS, JavaScript, Node.js &amp; Express.js</p>
+        <p class="footer-note">In-memory catalog &middot; Resets on server restart</p>
+      </div>
+    </footer>
+
+    <!-- Add / Edit Book Modal -->
+    <div id="bookModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="bookModalTitle">Add New Book</h2>
+          <button type="button" id="closeBookModalBtn" class="icon-close" aria-label="Close book form">
+            &times;
+          </button>
+        </div>
+
+        <form id="bookForm" class="modal-body" novalidate>
+          <input type="hidden" id="bookIdInput" />
+
+          <div class="form-group">
+            <label for="bookTitleInput">Book Title <span class="required">*</span></label>
+            <input
+              type="text"
+              id="bookTitleInput"
+              class="form-control"
+              placeholder="e.g., Introduction to Algorithms"
+              required
+            />
+            <span class="field-error" id="bookTitleError"></span>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="bookAuthorInput">Author <span class="required">*</span></label>
+              <input
+                type="text"
+                id="bookAuthorInput"
+                class="form-control"
+                placeholder="e.g., Thomas H. Cormen"
+                required
+              />
+              <span class="field-error" id="bookAuthorError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="bookCategoryInput">Category <span class="required">*</span></label>
+              <input
+                type="text"
+                id="bookCategoryInput"
+                class="form-control"
+                placeholder="e.g., Programming"
+                required
+              />
+              <span class="field-error" id="bookCategoryError"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="bookIsbnInput">ISBN <span class="required">*</span></label>
+            <input
+              type="text"
+              id="bookIsbnInput"
+              class="form-control"
+              placeholder="e.g., 9780262046305"
+              required
+            />
+            <span class="field-error" id="bookIsbnError"></span>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="bookYearInput">Publication Year <span class="required">*</span></label>
+              <input
+                type="number"
+                id="bookYearInput"
+                class="form-control"
+                placeholder="e.g., 2022"
+                min="1000"
+                step="1"
+                required
+              />
+              <span class="field-error" id="bookYearError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="bookQuantityInput">Quantity <span class="required">*</span></label>
+              <input
+                type="number"
+                id="bookQuantityInput"
+                class="form-control"
+                placeholder="e.g., 3"
+                min="0"
+                step="1"
+                required
+              />
+              <span class="field-error" id="bookQuantityError"></span>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="cancelBookBtn" class="btn btn-secondary">Cancel</button>
+            <button type="submit" id="saveBookBtn" class="btn btn-primary">Save Book</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-dialog modal-sm">
+        <div class="modal-header">
+          <h2 id="deleteModalTitle">Delete Book</h2>
+          <button type="button" id="closeDeleteModalBtn" class="icon-close" aria-label="Close delete dialog">
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p id="deleteModalMessage">Are you sure you want to delete this book?</p>
+          <p class="delete-hint">
+            Confirming sends <code>DELETE /books/:id</code> to the Express backend.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete Book</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
