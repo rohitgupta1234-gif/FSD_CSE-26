@@ -1,0 +1,29 @@
+{
+  "name": "assignment-1-product-management-api",
+  "version": "1.0.0",
+  "description": "Product Management REST API and dashboard built with Node.js, Express.js, HTML, CSS, and Vanilla JavaScript.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest --runInBand"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "rest-api",
+    "crud",
+    "product-management"
+  ],
+  "author": "Rohit Gupta",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}
