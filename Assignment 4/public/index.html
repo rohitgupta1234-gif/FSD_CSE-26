@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RailConnect — Railway Ticket Booking</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#dashboard" class="brand">
+          <div class="brand-icon" aria-hidden="true">RC</div>
+          <div class="brand-text">
+            <h1>RailConnect</h1>
+            <p>Railway Ticket Booking &middot; GraphQL API Portal</p>
+          </div>
+        </a>
+
+        <button
+          type="button"
+          id="navToggle"
+          class="nav-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="navLinks"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav id="navLinks" class="nav-links" aria-label="Primary navigation">
+          <a href="#dashboard" class="nav-link active">Dashboard</a>
+          <a href="#search" class="nav-link">Search Trains</a>
+          <a href="#book" class="nav-link">Book Ticket</a>
+          <a href="#lookup" class="nav-link">Find Booking</a>
+          <a href="#history" class="nav-link">Booking History</a>
+          <a href="#explorer" class="nav-link">API Explorer</a>
+          <a href="/graphql" target="_blank" rel="noopener" class="btn btn-accent btn-sm">
+            GraphiQL &#8599;
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Dashboard Overview -->
+      <section id="dashboard" class="section">
+        <div class="section-header">
+          <div>
+            <h2>Dashboard Overview</h2>
+            <p class="section-subtitle">
+              Live statistics fetched directly from <code>/graphql</code>.
+            </p>
+          </div>
+          <button type="button" id="refreshAllBtn" class="btn btn-secondary btn-sm">
+            Refresh Data
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-label">Total Trains</div>
+            <div id="statTotalTrains" class="stat-value">0</div>
+            <div class="stat-meta">Active routes in network</div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-label">Total Passengers</div>
+            <div id="statTotalPassengers" class="stat-value">0</div>
+            <div class="stat-meta">Registered passenger profiles</div>
+          </article>
+
+          <article class="stat-card stat-card-green">
+            <div class="stat-label">Confirmed Bookings</div>
+            <div id="statConfirmedBookings" class="stat-value">0</div>
+            <div class="stat-meta">Active confirmed tickets</div>
+          </article>
+
+          <article class="stat-card stat-card-navy">
+            <div class="stat-label">Total Available Seats</div>
+            <div id="statAvailableSeats" class="stat-value">0</div>
+            <div class="stat-meta">Across all trains</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Search Trains -->
+      <section id="search" class="section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Search Trains</h2>
+              <p class="section-subtitle">
+                Executes the <code>searchTrains(source, destination)</code> GraphQL query.
+              </p>
+            </div>
+            <span class="op-pill">Query</span>
+          </div>
+
+          <form id="searchForm" class="search-form" novalidate>
+            <div class="form-group">
+              <label for="searchSource">Source Station</label>
+              <input
+                type="text"
+                id="searchSource"
+                class="form-control"
+                value="Delhi"
+                placeholder="e.g., Delhi"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="searchDestination">Destination Station</label>
+              <input
+                type="text"
+                id="searchDestination"
+                class="form-control"
+                value="Mumbai"
+                placeholder="e.g., Mumbai"
+                required
+              />
+            </div>
+
+            <div class="form-actions-inline">
+              <button type="submit" id="searchBtn" class="btn btn-primary">
+                Search Trains
+              </button>
+              <button type="button" id="showAllTrainsBtn" class="btn btn-secondary">
+                Show All
+              </button>
+            </div>
+          </form>
+
+          <div id="searchResultsInfo" class="info-note hidden"></div>
+
+          <div id="trainResultsGrid" class="trains-grid"></div>
+        </div>
+      </section>
+
+      <!-- Book Ticket & Find Booking Side by Side -->
+      <section class="two-col-grid section">
+        <!-- Book Ticket -->
+        <div id="book" class="card">
+          <div class="card-header">
+            <div>
+              <h2>Book Ticket</h2>
+              <p class="section-subtitle">
+                Runs <code>bookTicket(input)</code>, deducts 1 seat, and generates a PNR.
+              </p>
+            </div>
+            <span class="op-pill op-mutation">Mutation</span>
+          </div>
+
+          <form id="bookForm" novalidate>
+            <div class="form-group">
+              <label for="bookTrainSelect">Select Train <span class="required">*</span></label>
+              <select id="bookTrainSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="bookPassengerSelect">Select Passenger <span class="required">*</span></label>
+              <select id="bookPassengerSelect" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="bookSeatClassSelect">Seat Class <span class="required">*</span></label>
+              <select id="bookSeatClassSelect" class="form-control" required>
+                <option value="SLEEPER">Sleeper (SLEEPER)</option>
+                <option value="AC_3" selected>AC 3 Tier (AC_3)</option>
+                <option value="AC_2">AC 2 Tier (AC_2)</option>
+              </select>
+            </div>
+
+            <button type="submit" id="bookSubmitBtn" class="btn btn-primary btn-block">
+              Confirm &amp; Book Ticket
+            </button>
+          </form>
+
+          <div id="bookingConfirmation" class="result-card hidden" role="status"></div>
+        </div>
+
+        <!-- Find Booking by PNR -->
+        <div id="lookup" class="card">
+          <div class="card-header">
+            <div>
+              <h2>Find Booking by PNR</h2>
+              <p class="section-subtitle">
+                Runs <code>bookingByPNR(pnr)</code> to resolve nested train &amp; passenger data.
+              </p>
+            </div>
+            <span class="op-pill">Query</span>
+          </div>
+
+          <form id="pnrForm" class="pnr-form" novalidate>
+            <div class="form-group">
+              <label for="pnrInput">PNR Number <span class="required">*</span></label>
+              <div class="inline-input-group">
+                <input
+                  type="text"
+                  id="pnrInput"
+                  class="form-control"
+                  value="PNR1001"
+                  placeholder="e.g., PNR1001"
+                  required
+                />
+                <button type="submit" id="pnrSearchBtn" class="btn btn-primary">
+                  Lookup
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div id="pnrResult" class="result-card hidden"></div>
+        </div>
+      </section>
+
+      <!-- Booking History -->
+      <section id="history" class="section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Booking History</h2>
+              <p class="section-subtitle">
+                Includes both confirmed and cancelled bookings with nested GraphQL relationships.
+              </p>
+            </div>
+            <span id="historyCountBadge" class="count-badge">0 bookings</span>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PNR</th>
+                  <th>Passenger</th>
+                  <th>Train</th>
+                  <th>Route</th>
+                  <th>Seat Class</th>
+                  <th>Status</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="bookingHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- GraphQL API Explorer -->
+      <section id="explorer" class="section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>GraphQL API Explorer</h2>
+              <p class="section-subtitle">
+                Reference operations and a live editor connected to <code>POST /graphql</code>.
+              </p>
+            </div>
+            <a href="/graphql" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+              Open GraphiQL
+            </a>
+          </div>
+
+          <div class="examples-grid">
+            <article class="example-card">
+              <div class="example-head">
+                <span class="op-pill">Query</span>
+                <strong>searchTrains</strong>
+                <button type="button" class="btn btn-sm btn-secondary copy-btn" data-target="exSearch">
+                  Copy
+                </button>
+              </div>
+              <pre id="exSearch"><code>query SearchTrains {
+  searchTrains(source: "Delhi", destination: "Mumbai") {
+    id
+    trainNumber
+    name
+    source
+    destination
+    availableSeats
+  }
+}</code></pre>
+            </article>
+
+            <article class="example-card">
+              <div class="example-head">
+                <span class="op-pill">Query</span>
+                <strong>bookingByPNR</strong>
+                <button type="button" class="btn btn-sm btn-secondary copy-btn" data-target="exPnr">
+                  Copy
+                </button>
+              </div>
+              <pre id="exPnr"><code>query FindBooking {
+  bookingByPNR(pnr: "PNR1001") {
+    pnr
+    seatClass
+    status
+    train { trainNumber name availableSeats }
+    passenger { id name age }
+  }
+}</code></pre>
+            </article>
+
+            <article class="example-card">
+              <div class="example-head">
+                <span class="op-pill op-mutation">Mutation</span>
+                <strong>bookTicket</strong>
+                <button type="button" class="btn btn-sm btn-secondary copy-btn" data-target="exBook">
+                  Copy
+                </button>
+              </div>
+              <pre id="exBook"><code>mutation BookTicket {
+  bookTicket(input: {
+    trainId: "1"
+    passengerId: "2"
+    seatClass: SLEEPER
+  }) {
+    pnr
+    seatClass
+    status
+    train { name availableSeats }
+    passenger { name }
+  }
+}</code></pre>
+            </article>
+
+            <article class="example-card">
+              <div class="example-head">
+                <span class="op-pill op-mutation">Mutation</span>
+                <strong>cancelTicket</strong>
+                <button type="button" class="btn btn-sm btn-secondary copy-btn" data-target="exCancel">
+                  Copy
+                </button>
+              </div>
+              <pre id="exCancel"><code>mutation CancelTicket {
+  cancelTicket(pnr: "PNR1001") {
+    pnr
+    status
+    train { name availableSeats }
+    passenger { name }
+  }
+}</code></pre>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <p>Assignment 4 &mdash; RailConnect Railway Ticket Booking GraphQL API</p>
+        <p class="footer-note">Note: In-memory store resets on restart. Seeded sample booking: <code>PNR1001</code>.</p>
+      </div>
+    </footer>
+
+    <!-- Cancel Ticket Confirmation Modal -->
+    <div id="cancelModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="cancelModalTitle">Cancel Ticket</h2>
+          <button type="button" id="closeCancelModalBtn" class="icon-close" aria-label="Close modal">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="cancelModalMessage">Are you sure you want to cancel this booking?</p>
+          <p class="modal-hint">
+            This executes <code>cancelTicket(pnr)</code>, marks status as <code>CANCELLED</code>,
+            and restores 1 seat to the train.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="dismissCancelBtn" class="btn btn-secondary">Keep Ticket</button>
+          <button type="button" id="confirmCancelBtn" class="btn btn-danger">Confirm Cancellation</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
