@@ -1,0 +1,13 @@
+{
+  "name": "fsd-iii-10-express-mongodb",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongodb": "^6.15.0"
+  }
+}
