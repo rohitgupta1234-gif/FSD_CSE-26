@@ -1,0 +1,11 @@
+{
+  "name": "fsd-iii-05-routing",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
